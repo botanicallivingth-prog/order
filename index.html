@@ -40,6 +40,7 @@ h2 b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius
 .sum .t{font:600 26px Kanit;margin-top:6px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--bg) 35%,transparent)}
 .sum small{display:block;opacity:.85;font-size:13px;margin-top:6px}
 label{display:block;font-weight:600;margin:12px 0 4px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:14px}.ck input{width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:var(--deep)}
 input,textarea{width:100%;font:16px Sarabun,sans-serif;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 input:focus,textarea:focus,.qty button:focus-visible,a.go:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 textarea{min-height:88px;resize:vertical}
@@ -83,6 +84,7 @@ a.go[aria-disabled=true]{background:var(--line);color:var(--mut)}
 <label for="ph" data-t="ph">เบอร์โทร</label><input id="ph" name="ph" type="tel" inputmode="tel" autocomplete="tel">
 <label for="ad" data-t="ad">ที่อยู่จัดส่ง</label><textarea id="ad" name="ad" autocomplete="street-address"></textarea>
 <label for="no" data-t="no">หมายเหตุ (ถ้ามี)</label><input id="no" name="no">
+<label class="ck"><input type="checkbox" id="cs"> <span data-t="cs">ยินยอมให้ร้านใช้ชื่อ เบอร์โทร และที่อยู่นี้ เพื่อจัดส่งและติดต่อเรื่องคำสั่งซื้อเท่านั้น</span></label>
 </form>
 
 <h2><b>3</b><span data-t="s3">ส่งคำสั่งซื้อทาง LINE</span></h2>
@@ -113,11 +115,11 @@ const T={
  th:{title:'ใบสั่งซื้อ',lead:'กดเลือกจำนวน ระบบรวมราคาให้เลยค่ะ',s1:'เลือกสินค้า',sub:'ค่าสินค้า',ship:'ค่าส่ง',tot:'ยอดรวม',s2:'ที่อยู่จัดส่ง',nm:'ชื่อผู้รับ',ph:'เบอร์โทร',ad:'ที่อยู่จัดส่ง',no:'หมายเหตุ (ถ้ามี)',s3:'ส่งคำสั่งซื้อทาง LINE',go:'ส่งคำสั่งซื้อทาง LINE',s4:'สแกนจ่าย แล้วส่งสลิป',pay:'ยอดที่ต้องโอน',p1:'สแกน QR นี้ แล้วโอนตามยอดรวมด้านบน',p2:'ส่งรูปสลิปในแชท LINE ของร้าน',p3:'ระบบตรวจสลิปให้อัตโนมัติ แล้วแอดมินจัดส่งให้ค่ะ',f1:'สอบถามเพิ่มเติม โทร 062-676-5650',f2:'ร้านค้าและองค์กร พิมพ์ ใบเสนอราคา ในแชทได้เลยค่ะ',alt:'ถ้า LINE ไม่เปิด: 1) กดคัดลอกข้อความสั่งซื้อ 2) กดเปิดแชท LINE ร้าน 3) วางข้อความแล้วกดส่งค่ะ',copy:'คัดลอกข้อความสั่งซื้อ',chat:'เปิดแชท LINE ร้าน',copied:'คัดลอกแล้ว เปิดแชทร้านแล้ววางส่งได้เลยค่ะ',copyFail:'คัดลอกไม่ได้ กดค้างที่ข้อความด้านบนเพื่อคัดลอกค่ะ',okLiff:'กดปุ่มแล้วออเดอร์จะส่งเข้าแชทร้านทันทีค่ะ',sent:'ส่งออเดอร์เข้าแชทร้านแล้วค่ะ ต่อไปสแกน QR ด้านล่าง โอนตามยอดรวม แล้วส่งสลิปในแชทได้เลยค่ะ',sendFail:'ส่งอัตโนมัติไม่ได้ ใช้ปุ่มคัดลอกด้านบนแทนนะคะ',
   baht:'บาท',free:'ส่งฟรี',freeOk:'ยอดครบ 1,000 บาท ส่งฟรีทุกขนาดค่ะ',more:n=>`ซื้อเพิ่มอีก ${n} บาท ส่งฟรีทุกขนาด`,freeAt:'ซื้อครบ 1,000 บาท ส่งฟรีทุกขนาด',
   ok:'กดแล้ว LINE จะเปิดแชทร้านพร้อมข้อความสั่งซื้อ กดส่งได้เลยค่ะ ถ้า LINE ไม่เปิด ใช้ปุ่มคัดลอกด้านล่างแทนค่ะ',needItem:'เลือกสินค้าอย่างน้อย 1 ชิ้นก่อนนะคะ',needInfo:'กรอกชื่อ เบอร์โทร และที่อยู่ก่อนนะคะ',
-  less:'ลด',addq:'เพิ่ม',m:['สั่งซื้อ Botanical Living','ค่าสินค้า','ค่าส่ง','ยอดรวม','ชื่อผู้รับ','เบอร์โทร','ที่อยู่','หมายเหตุ'],qr:'QR พร้อมเพย์ของร้าน Botanical Living',doc:'สั่งซื้อ Botanical Living',on:'เลขออเดอร์',ln:'ชื่อ LINE',sentNo:n=>`เลขออเดอร์ของคุณคือ ${n} ค่ะ`},
+  less:'ลด',addq:'เพิ่ม',m:['สั่งซื้อ Botanical Living','ค่าสินค้า','ค่าส่ง','ยอดรวม','ชื่อผู้รับ','เบอร์โทร','ที่อยู่','หมายเหตุ'],qr:'QR พร้อมเพย์ของร้าน Botanical Living',doc:'สั่งซื้อ Botanical Living',on:'เลขออเดอร์',ln:'ชื่อ LINE',sentNo:n=>`เลขออเดอร์ของคุณคือ ${n} ค่ะ`,cs:'ยินยอมให้ร้านใช้ชื่อ เบอร์โทร และที่อยู่นี้ เพื่อจัดส่งและติดต่อเรื่องคำสั่งซื้อเท่านั้น',needPh:'ตรวจเบอร์โทรอีกครั้งนะคะ (10 หลัก เช่น 0812345678)',needCs:'ติ๊กยินยอมการใช้ข้อมูลก่อนนะคะ'},
  en:{title:'Order form',lead:'Tap to choose quantities. The total adds up for you.',s1:'Choose products',sub:'Products',ship:'Shipping',tot:'Total',s2:'Delivery details',nm:'Recipient name',ph:'Phone number',ad:'Delivery address',no:'Note (optional)',s3:'Send your order on LINE',go:'Send order on LINE',s4:'Scan to pay, then send the slip',pay:'Amount to transfer',p1:'Scan this QR and transfer the total above',p2:'Send a photo of your slip in the shop\'s LINE chat',p3:'The slip is checked automatically, then we ship your order',f1:'Questions? Call 062-676-5650',f2:'Shops and businesses: type ใบเสนอราคา in the chat for a quote',alt:'If LINE doesn\'t open: 1) tap Copy order text 2) tap Open shop chat on LINE 3) paste and send.',copy:'Copy order text',chat:'Open shop chat on LINE',copied:'Copied. Open the shop chat and paste it.',copyFail:'Couldn\'t copy. Press and hold the text above to copy it.',okLiff:'Tap the button and your order goes straight into the shop chat.',sent:'Your order is in the shop chat. Next, scan the QR below, pay the total and send your slip in the chat.',sendFail:'Couldn\'t send automatically. Please use the copy button above.',
   baht:'THB',free:'Free',freeOk:'Over 1,000 THB: free shipping on all sizes',more:n=>`Add ${n} THB more for free shipping`,freeAt:'Free shipping on orders of 1,000 THB or more',
   ok:'LINE opens the shop chat with your order filled in; just press send. If LINE doesn\'t open, use the copy button below.',needItem:'Choose at least 1 product first',needInfo:'Fill in your name, phone and address first',
-  less:'Remove',addq:'Add',m:['Order: Botanical Living','Products','Shipping','Total','Name','Phone','Address','Note'],qr:'Botanical Living PromptPay QR',doc:'Order: Botanical Living',on:'Order no.',ln:'LINE name',sentNo:n=>`Your order no. is ${n}.`}
+  less:'Remove',addq:'Add',m:['Order: Botanical Living','Products','Shipping','Total','Name','Phone','Address','Note'],qr:'Botanical Living PromptPay QR',doc:'Order: Botanical Living',on:'Order no.',ln:'LINE name',sentNo:n=>`Your order no. is ${n}.`,cs:'I agree that the shop may use this name, phone number and address only to deliver and contact me about this order',needPh:'Check the phone number (10 digits, e.g. 0812345678)',needCs:'Tick the box to agree to how we use your details'}
 };
 const G=[
  {n:'COCO VIBE PureEnzyme Cleaner',d:['น้ำยาเอนไซม์ทำความสะอาด ไร้คลอรีน','Chlorine-free enzyme cleaner'],i:[['e500',['สเปรย์พร้อมใช้ 500 มล.','Ready-to-use spray 500 ml'],250,'s'],['e1',['แกลลอนรีฟิล 1 ลิตร','Refill 1 L'],390,'s'],['e5',['แกลลอนใหญ่ 5 ลิตร','Gallon 5 L'],1450,'g5'],['e20',['ถังมีก๊อก 20 ลิตร','Tank with tap 20 L'],5400,'g20']]},
@@ -149,9 +151,10 @@ function draw(){
  $('tot').textContent=f(c.tot)+B;$('amt').textContent=f(c.tot)+B;
  $('shipnote').textContent=c.sub>=1000?t.freeOk:c.sub>0?t.more(f(1000-c.sub)):t.freeAt;
  const nm=$('nm').value.trim(),ph=$('ph').value.trim(),ad=$('ad').value.trim(),no=$('no').value.trim();
- const ok=c.lines.length&&nm&&ph&&ad;
+ const phOk=/^0\d{8,9}$/.test(ph.replace(/[\s-]/g,'')),cs=$('cs').checked;
+ const ok=c.lines.length&&nm&&ph&&ad&&phOk&&cs;
  const a=$('go');a.setAttribute('aria-disabled',ok?'false':'true');
- $('why').textContent=ok?(inLiff?t.okLiff:t.ok):!c.lines.length?t.needItem:t.needInfo;
+ $('why').textContent=ok?(inLiff?t.okLiff:t.ok):!c.lines.length?t.needItem:!(nm&&ph&&ad)?t.needInfo:!phOk?t.needPh:t.needCs;
  const m=t.m;
  const msg=[m[0],`${t.on}: ${orderNo}`,...c.lines,'',`${m[1]} ${f(c.sub)}${B}`,`${m[2]} ${fr?t.free:f(c.ship)+B}`,`${m[3]} ${f(c.tot)}${B}`,'',`${m[4]}: ${nm}`,`${m[5]}: ${ph}`,`${m[6]}: ${ad}`].concat(no?[`${m[7]}: ${no}`]:[]).concat(lineName?[`${t.ln}: ${lineName}`]:[]).join('\n');
  a.href=ok?`https://line.me/R/oaMessage/${OA}/?${encodeURIComponent(msg)}`:'#';
@@ -161,7 +164,7 @@ function draw(){
 $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;q[id]=Math.max(0,Math.min(99,q[id]+(+b.dataset.d)));draw()});
 document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button[data-lang]');if(!b)return;L=b.dataset.lang;chosen=true;try{localStorage.setItem('bl-lang',L)}catch(x){}lang()});
 $('f').addEventListener('input',draw);
-$('go').addEventListener('click',e=>{if($('go').getAttribute('aria-disabled')!=='true'&&inLiff){e.preventDefault();const a=$('go');a.setAttribute('aria-disabled','true');liff.sendMessages([{type:'text',text:lastMsg}]).then(()=>{const p=$('sent');p.hidden=false;p.textContent=T[L].sentNo(orderNo)+' '+T[L].sent;orderNo=newNo();draw();document.querySelector('.pay').scrollIntoView({behavior:'smooth'})}).catch(()=>{inLiff=false;draw();$('cpn').textContent=T[L].sendFail}).finally(()=>{if(inLiff)a.setAttribute('aria-disabled','false')});return}if($('go').getAttribute('aria-disabled')==='true'){e.preventDefault();const c=calc();const miss=!c.lines.length?null:['nm','ph','ad'].find(i=>!$(i).value.trim());$('why').textContent=!c.lines.length?T[L].needItem:T[L].needInfo;if(miss)$(miss).focus();else $('list').scrollIntoView({behavior:'smooth'})}});
+$('go').addEventListener('click',e=>{if($('go').getAttribute('aria-disabled')!=='true'&&inLiff){e.preventDefault();const a=$('go');a.setAttribute('aria-disabled','true');liff.sendMessages([{type:'text',text:lastMsg}]).then(()=>{const p=$('sent');p.hidden=false;p.textContent=T[L].sentNo(orderNo)+' '+T[L].sent;orderNo=newNo();draw();document.querySelector('.pay').scrollIntoView({behavior:'smooth'})}).catch(()=>{inLiff=false;draw();$('cpn').textContent=T[L].sendFail}).finally(()=>{if(inLiff)a.setAttribute('aria-disabled','false')});return}if($('go').getAttribute('aria-disabled')==='true'){e.preventDefault();const c=calc();draw();const miss=!c.lines.length?null:['nm','ph','ad'].find(i=>!$(i).value.trim())||(!/^0\d{8,9}$/.test($('ph').value.replace(/[\s-]/g,''))?'ph':!$('cs').checked?'cs':null);if(miss)$(miss).focus();else if(!c.lines.length)$('list').scrollIntoView({behavior:'smooth'})}});
 $('cp').addEventListener('click',()=>{const t=$('otext');const done=()=>{$('cpn').textContent=T[L].copied};const fail=()=>{t.focus();t.select();$('cpn').textContent=T[L].copyFail};try{navigator.clipboard.writeText(t.value).then(done,()=>{try{t.select();document.execCommand('copy')?done():fail()}catch(x){fail()}})}catch(x){fail()}});
 lang();
 if(LIFF_ID&&window.liff){liff.init({liffId:LIFF_ID}).then(()=>{inLiff=liff.isInClient();if(!chosen){const g=String(liff.getLanguage()||'').toLowerCase();L=g.startsWith('th')?'th':'en';lang()}else draw();if(inLiff&&liff.isLoggedIn())liff.getProfile().then(pr=>{lineName=pr.displayName||'';draw()}).catch(()=>{})}).catch(()=>{})}
