@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>แจ้งเลขพัสดุ · Botanical Living</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5efe1,#18261d);--card:light-dark(#fbf8f0,#213328);--ink:light-dark(#22301f,#ede7d8);--mut:light-dark(#6e7064,#b4b8a8);--deep:light-dark(#284232,#cfe0c4);--wood:light-dark(#8b5e3c,#e0b48a);--line:light-dark(#e1dccd,#33473a);--acc:#06c755}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 80px}
+h1{font:600 28px/1.15 Kanit,sans-serif;color:var(--deep);margin:4px 0}
+p.lead{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;font:16px Sarabun,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--wood);outline-offset:1px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 30%;min-height:48px;border-radius:12px;border:1.5px solid var(--deep);background:transparent;color:var(--deep);font:600 15px Kanit,sans-serif;cursor:pointer;padding:6px}
+.seg button[aria-pressed=true]{background:var(--deep);color:var(--bg)}
+textarea{min-height:190px;resize:vertical;font-size:15px}
+.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.row button,.row a{flex:1 1 180px;min-height:50px;border-radius:14px;font:600 17px Kanit,sans-serif;display:grid;place-items:center;text-decoration:none;cursor:pointer;padding:8px}
+.go{background:var(--acc);color:#fff;border:0}
+.ghost{background:transparent;color:var(--deep);border:1.5px solid var(--deep)}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 0}
+.ok{color:var(--deep);font-weight:600;min-height:1.4em;margin:8px 0 0}
+[aria-disabled=true]{opacity:.45;pointer-events:none}
+</style>
+</head>
+<body>
+<main>
+<h1>แจ้งเลขพัสดุให้ลูกค้า</h1>
+<p class="lead">สำหรับแอดมิน กรอกข้อมูล แล้วคัดลอกข้อความไปวางในแชทของลูกค้าใน LINE OA</p>
+
+<div class="card">
+<label for="ord">เลขออเดอร์ (จากข้อความสั่งซื้อ)</label>
+<input id="ord" placeholder="เช่น BL1222-1305AB" autocomplete="off" autocapitalize="characters">
+
+<label>ขนส่ง</label>
+<div class="seg" id="car" role="group" aria-label="ขนส่ง">
+<button type="button" data-c="jt" aria-pressed="true">J&amp;T Express</button>
+<button type="button" data-c="flash" aria-pressed="false">Flash Express</button>
+<button type="button" data-c="post" aria-pressed="false">ไปรษณีย์ไทย</button>
+</div>
+
+<label for="trk">เลขพัสดุ</label>
+<input id="trk" placeholder="พิมพ์หรือวางเลขพัสดุ" autocomplete="off" autocapitalize="characters">
+
+<label>ภาษาของลูกค้า</label>
+<div class="seg" id="lng" role="group" aria-label="ภาษาของลูกค้า">
+<button type="button" data-l="th" aria-pressed="true">ไทย</button>
+<button type="button" data-l="en" aria-pressed="false">English</button>
+</div>
+</div>
+
+<div class="card">
+<label for="out">ข้อความที่จะส่งให้ลูกค้า</label>
+<textarea id="out" readonly></textarea>
+<div class="row">
+<button type="button" class="go" id="copy" aria-disabled="true">คัดลอกข้อความ</button>
+<a class="ghost" id="test" href="#" target="_blank" rel="noopener" aria-disabled="true">เปิดหน้าติดตามเช็กก่อน</a>
+</div>
+<p class="ok" id="ok" role="status"></p>
+<p class="hint">วางข้อความในแชทของลูกค้าในแอป LINE OA ข้อความแชทแบบนี้ไม่นับโควตาข้อความของบัญชี</p>
+</div>
+</main>
+<script>
+const C={
+ jt:{n:'J&T Express',u:t=>'https://www.jtexpress.co.th/service/track?waybillNo='+encodeURIComponent(t)},
+ flash:{n:'Flash Express',u:t=>'https://www.flashexpress.co.th/fle/tracking?se='+encodeURIComponent(t)},
+ post:{n:{th:'ไปรษณีย์ไทย',en:'Thailand Post'},u:t=>'https://track.thailandpost.co.th/?trackNumber='+encodeURIComponent(t)}
+};
+let car='jt',lang='th';
+const $=id=>document.getElementById(id);
+function nm(c){const n=C[c].n;return typeof n==='string'?n:n[lang]}
+function draw(){
+ const o=$('ord').value.trim().toUpperCase(),t=$('trk').value.replace(/\s+/g,'').toUpperCase();
+ const ok=t.length>=6,u=ok?C[car].u(t):'';
+ let m='';
+ if(ok){
+  m=lang==='th'
+   ?['จัดส่งสินค้าแล้วค่ะ',o?'ออเดอร์: '+o:null,'ขนส่ง: '+nm(car),'เลขพัสดุ: '+t,'','ติดตามพัสดุได้ที่','u','','ขอบคุณที่สั่งซื้อกับ Botanical Living ค่ะ']
+   :['Your order has been shipped.',o?'Order no.: '+o:null,'Carrier: '+nm(car),'Tracking no.: '+t,'','Track your parcel here','u','','Thank you for shopping with Botanical Living.'];
+  m=m.filter(x=>x!==null).map(x=>x==='u'?u:x).join('\n');
+ }
+ $('out').value=m;
+ $('copy').setAttribute('aria-disabled',ok?'false':'true');
+ const a=$('test');a.setAttribute('aria-disabled',ok?'false':'true');a.href=ok?u:'#';
+ $('ok').textContent='';
+}
+function seg(id,attr,set){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));set(b.dataset[attr]);draw()})}
+seg('car','c',v=>car=v);seg('lng','l',v=>lang=v);
+$('ord').addEventListener('input',draw);$('trk').addEventListener('input',draw);
+$('copy').addEventListener('click',async()=>{const v=$('out').value;if(!v)return;try{await navigator.clipboard.writeText(v);$('ok').textContent='คัดลอกแล้ว ไปวางในแชทลูกค้าได้เลยค่ะ'}catch(e){$('out').select();$('ok').textContent='กดค้างที่ข้อความด้านบนเพื่อคัดลอกค่ะ'}});
+draw();
+</script>
+</body>
+</html>
